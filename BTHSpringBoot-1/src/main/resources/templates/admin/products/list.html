@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<body>
+<div th:replace="~{layout/base :: layout(~{::section})}">
+  <section>
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h1 class="h4 m-0">Danh sách sản phẩm</h1>
+      <a class="btn btn-band-blue" th:href="@{/admin/products/add}">+ Thêm mới</a>
+    </div>
+
+    <form class="row g-2 mb-3" th:action="@{/admin/products/searchpaginated}" method="get">
+      <div class="col-auto">
+        <input class="form-control" type="text" name="name" th:value="${name}" placeholder="Nhập tên sản phẩm...">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Tìm</button>
+      </div>
+    </form>
+
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th style="width:90px">ID</th>
+            <th style="width:130px">Mã SP</th>
+            <th>Tên sản phẩm</th>
+            <th style="width:140px" class="text-end">Đơn giá</th>
+            <th style="width:120px">Trạng thái</th>
+            <th>Thể loại</th>
+            <th style="width:190px" class="text-end">Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Nếu đang dùng phân trang: productPage -->
+          <tr th:each="p : ${productPage != null} ? ${productPage.content} : ${products}">
+            <td th:text="${p.productId}">1</td>
+            <td th:text="${p.productCode}">SP001</td>
+            <td th:text="${p.productName}">Tên SP</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(p.unitPrice,0,'DEFAULT',2,'DEFAULT')}">0.00</td>
+            <td>
+              <span th:text="${p.active} ? 'Đang bán' : 'Ngừng bán'">Đang bán</span>
+            </td>
+            <td th:text="${p.category != null ? p.category.categoryName : '—'}">—</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary me-1"
+                 th:href="@{|/admin/products/edit/${p.productId}|}">Sửa</a>
+              <a class="btn btn-sm btn-outline-danger"
+                 th:href="@{|/admin/products/delete/${p.productId}|}"
+                 onclick="return confirm('Xóa sản phẩm này?')">Xóa</a>
+            </td>
+          </tr>
+          <tr th:if="${(productPage != null && #lists.isEmpty(productPage.content)) || (products != null && #lists.isEmpty(products))}">
+            <td colspan="7" class="text-center text-muted">Chưa có dữ liệu</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Phân trang (nếu controller đưa productPage + pageNumbers giống categories) -->
+    <nav th:if="${productPage != null and productPage.totalPages > 1}">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${productPage.first}? 'disabled'">
+          <a class="page-link"
+             th:href="@{|/admin/products/searchpaginated?page=${productPage.number}&size=${productPage.size}${name}!=null? '&name='+${name} : ''|}">«</a>
+        </li>
+        <li class="page-item" th:each="p : ${pageNumbers}"
+            th:classappend="${p} == ${productPage.number + 1} ? 'active'">
+          <a class="page-link" th:text="${p}"
+             th:href="@{|/admin/products/searchpaginated?page=${p}&size=${productPage.size}${name}!=null? '&name='+${name} : ''|}"></a>
+        </li>
+        <li class="page-item" th:classappend="${productPage.last}? 'disabled'">
+          <a class="page-link"
+             th:href="@{|/admin/products/searchpaginated?page=${productPage.number + 2}&size=${productPage.size}${name}!=null? '&name='+${name} : ''|}">»</a>
+        </li>
+      </ul>
+    </nav>
+  </section>
+</div>
+</body>
+</html>
